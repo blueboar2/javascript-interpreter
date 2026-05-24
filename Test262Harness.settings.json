@@ -1,0 +1,49 @@
+{
+  "SuiteGitSha": "28b31c0bf1960878abb36ab8597a0cae224a684d",
+  "TargetPath": "./Generated",
+  "Namespace": "My.Tests.Test262",
+  "ExcludedFeatures": [
+    "Atomics",
+    "Temporal"
+  ],
+  "ExcludedFlags": [
+    "async" 
+  ],
+  "ExcludedDirectories": [
+    "annexB",
+    "built-ins",
+    "harness",
+    "intl402",
+    "staging"
+  ],
+  "ExcludedFiles": [
+    "language/arguments-object/*",
+    "language/asi/*",
+    "language/block-scope/*",
+    "language/comments/*",
+    "language/computed-property-names/*",
+    "language/destructuring/*",
+    "language/directive-prologue/*",
+    "language/eval-code/*",
+    "language/export/*",
+    "language/expressions/*",
+    "language/function-code/*",
+    "language/future-reserved-words/*",
+    "language/global-code/*",
+    "language/identifier-resolution/*",
+    "language/identifiers/*",
+    "language/import/*",
+    "language/keywords/*",
+    "language/line-terminators/*",
+    "language/literals/*",
+    "language/module-code/*",
+    "language/punctuators/*",
+    "language/reserved-words/*",
+    "language/rest-parameters/*",
+    "language/source-text/*",
+    "language/statementList/*",
+    "language/statements/*",
+    "language/types/*",
+    "language/white-space/*"
+  ]
+}

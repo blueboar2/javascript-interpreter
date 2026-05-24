@@ -1,0 +1,173 @@
+
+// ==========================================================================
+//  GPLEX error listing for lex source file <Lexer.lex>
+// ==========================================================================
+//  Version:  1.2.3
+//  DateTime: 13.05.2026 21:13:11
+// ==========================================================================
+
+
+%using JSParser.AST;
+%using JSParser.AST.ASTTypes;
+
+%namespace Blueboar
+%visibility internal
+%tokentype Tokens
+
+%%
+
+"\"use strict\";"	{ return (int)Tokens.STRICT; }
+
+"//".*		{}
+
+\/\*([^*]|\*+[^/*])*\*+\/		{}
+
+[ \t\r\n]+		{}
+
+'.*'		{ 
+				yylval.str = new ASTString(yytext.Substring(1, yytext.Length - 2));
+				return (int)Tokens.STRING; 
+			}
+
+"("			{ return (int)Tokens.OBRACKET; }
+
+")"			{  return (int)Tokens.CBRACKET; }
+
+"{"			{  return (int)Tokens.OCBRACKET; }
+
+"}"			{  return (int)Tokens.CCBRACKET; }
+
+";"			{  return (int)Tokens.SEMICOLON; }
+
+","			{  return (int)Tokens.COMMA; }
+
+"-"			{  return (int)Tokens.MINUS; }
+
+"+"			{  return (int)Tokens.PLUS; }
+
+"if"		{ return (int)Tokens.IF; }
+
+[0-9]+[eE][\+\-]*[0-9]+    { 
+						yylval.double_num = new ASTDoubleNumber(double.Parse(yytext, CultureInfo.InvariantCulture));
+						return (int)Tokens.DOUBLE_NUMBER;
+					}
+
+[0-9]*\.[0-9]+[eE][\+\-]?[0-9]+    { 
+						yylval.double_num = new ASTDoubleNumber(double.Parse(yytext, CultureInfo.InvariantCulture));
+						return (int)Tokens.DOUBLE_NUMBER;
+					}
+
+[0-9]+\.[0-9]*[eE][\+\-]?[0-9]+    { 
+						yylval.double_num = new ASTDoubleNumber(double.Parse(yytext, CultureInfo.InvariantCulture));
+						return (int)Tokens.DOUBLE_NUMBER;
+					}
+
+[0-9]*\.[0-9]+    { 
+						yylval.double_num = new ASTDoubleNumber(double.Parse(yytext, CultureInfo.InvariantCulture));
+						return (int)Tokens.DOUBLE_NUMBER;
+					}
+[0-9]+\.[0-9]*    { 
+						yylval.double_num = new ASTDoubleNumber(double.Parse(yytext, CultureInfo.InvariantCulture));
+						return (int)Tokens.DOUBLE_NUMBER;
+					}
+
+[0-9]+  { 
+//^^^^
+// Warning: This pattern always overrides "0[0-7]+" 
+// -------------------------------------------------
+			yylval.double_num = new ASTDoubleNumber(double.Parse(yytext));
+			return (int)Tokens.DOUBLE_NUMBER;
+		}
+
+0[xX][0-9a-fA-F]+ {
+    string hexValue = yytext.Substring(2);
+    int hexResult = int.Parse(hexValue, System.Globalization.NumberStyles.HexNumber);
+    
+    yylval.double_num = new ASTDoubleNumber(hexResult);
+    return (int)Tokens.DOUBLE_NUMBER;
+				}
+
+0[bB][0-1]+ {
+    string binValue = yytext.Substring(2);
+    int binResult = Convert.ToInt32(binValue, 2);
+    
+    yylval.double_num = new ASTDoubleNumber(binResult);
+    return (int)Tokens.DOUBLE_NUMBER;
+			}
+
+0[0-7]+ {
+//^^^^^
+// Warning: This pattern always overridden by "[0-9]+" 
+// ----------------------------------------------------
+    if (AST.strict) {
+	    Console.WriteLine("Found OLD octal version in STRICT mode");
+        Console.WriteLine(AST.program_string);
+        throw new Exception("OLD octal version in STRICT mode: " + yytext);
+	}
+
+    string oldOctValue = yytext.Substring(1);
+    int oldOctResult = Convert.ToInt32(oldOctValue, 8);
+    
+    yylval.double_num = new ASTDoubleNumber(oldOctResult);
+    return (int)Tokens.DOUBLE_NUMBER;
+	}
+
+0[oO][0-7]+ {
+    string octValue = yytext.Substring(2);
+    int octResult = Convert.ToInt32(octValue, 8);
+    
+    yylval.double_num = new ASTDoubleNumber(octResult);
+    return (int)Tokens.DOUBLE_NUMBER;
+	}
+
+
+"!=="		{ return (int)Tokens.NOT_EQUAL_STRICT; }
+
+"function"  { return (int)Tokens.FUNCTION; }
+
+"throw new Test262Error" { return (int)Tokens.EXCEPTION; }
+
+"assert.throws" { return (int) Tokens.ASSERTTHROWS; }
+"assert.sameValue" { return (int) Tokens.ASSERTSAMEVALUE; }
+"$DONOTEVALUATE()" {
+		Console.WriteLine("DONOTEVALUATE");
+        return (int) Tokens.DONOTEVALUATE;
+		}
+
+"ReferenceError" { return (int) Tokens.REFERENCEERROR; }
+
+[a-zA-Z_][a-zA-Z0-9_]* {
+    yylval.str = new ASTString(yytext); 
+    return (int)Tokens.VARIABLE_NAME;
+}
+
+"\\u"[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F] {
+    string unicodeHexValue = yytext.Substring(2);
+    int unicodeHexResult = int.Parse(unicodeHexValue, System.Globalization.NumberStyles.HexNumber);
+
+    yylval.double_num = new ASTDoubleNumber(unicodeHexResult);
+    return (int) Tokens.UNICODE_SYMBOL;
+}
+
+.           {
+   Console.WriteLine("Error in Lexer!!!");
+   Console.WriteLine("Unexpected character: " + yytext);
+   Console.WriteLine("Program:");
+   Console.WriteLine(AST.program_string);
+
+   throw new Exception("Unexpected character: " + yytext);
+}
+
+%%
+
+public override void yyerror(string format, params object[] args)
+{
+	Console.WriteLine("Error!!!");
+	Console.WriteLine(format);
+	Console.WriteLine("Program:");
+	Console.WriteLine(AST.program_string);
+
+	throw new Exception(format);
+}
+// ==========================================================================
+
